@@ -21,14 +21,14 @@ export default function Layout() {
           <button className="brand" onClick={() => navigate('/')} aria-label="Ir al inicio">
             <img
               className="brand-logo"
-              src="/logo-192.png"
-              alt="Pétalos &amp; Encanto"
+              src="/ch-logo.jpeg"
+              alt="CH Creaciones Publicitarias"
               width="36"
               height="36"
             />
             <span className="brand-text">
-              <span className="brand-name">Pétalos &amp; Encanto</span>
-              <span className="brand-tag">Flores frescas a domicilio</span>
+              <span className="brand-name">CH Creaciones Publicitarias</span>
+              <span className="brand-tag">Soluciones publicitarias personalizadas</span>
             </span>
           </button>
 
@@ -95,15 +95,15 @@ export default function Layout() {
           <div className="footer-brand">
             <img
               className="footer-logo"
-              src="/logo-192.png"
+              src="/ch-logo.jpeg"
               alt=""
               width="30"
               height="30"
               aria-hidden="true"
             />
             <div>
-              <p className="footer-name">Pétalos &amp; Encanto</p>
-              <p className="footer-text">Arreglos y flores frescas para cada ocasión.</p>
+              <p className="footer-name">CH Creaciones Publicitarias</p>
+              <p className="footer-text">Impresión, personalización y publicidad para empresas y emprendedores.</p>
             </div>
           </div>
 
@@ -116,9 +116,9 @@ export default function Layout() {
         </div>
 
         <div className="container footer-bottom">
-          <span>&copy; {new Date().getFullYear()} Pétalos &amp; Encanto</span>
+          <span>&copy; {new Date().getFullYear()} CH Creaciones Publicitarias</span>
         </div>
       </footer>
     </>
-  );
+  );  
 }

@@ -1,13 +1,13 @@
 ﻿import { useEffect, useMemo, useState, useContext } from 'react';
 import api from '../services/api';
 import { CarritoContext } from '../context/carrito-context';
-import { PaisContext } from '../context/pais-context';
-import { useSesion } from '../hooks/useSesion';
-import { convertirPrecio, fmt, getMoneda } from '../lib/moneda';
-import Icon from '../components/Icon';
-import Bandera from '../components/Bandera';
-import '../css/dashboard.css';
 
+import { useSesion } from '../hooks/useSesion';
+
+import Icon from '../components/Icon';
+
+import '../css/dashboard.css';
+/*
 const paises = [
   { nombre: 'Ecuador', moneda: 'USD', codigo: 'EC' },
   { nombre: 'EEUU', moneda: 'USD', codigo: 'US' },
@@ -17,11 +17,11 @@ const paises = [
   { nombre: 'Inglaterra', moneda: 'GBP', codigo: 'GB' },
   { nombre: 'Rusia', moneda: 'RUB', codigo: 'RU' },
 ];
-
+*/
 export default function Dashboard() {
   const { user, esAdmin } = useSesion();
   const { agregarCarrito } = useContext(CarritoContext);
-  const { paisSeleccionado, setPaisSeleccionado } = useContext(PaisContext);
+  
 
   // Sin sesión no se muestra el stock ni se ofrece agregar al carrito:
   // ambos datos y la acción quedan reservados a quien inicia sesión.
@@ -103,9 +103,7 @@ export default function Dashboard() {
     }
   };
 
-  const moneda = getMoneda(paisSeleccionado);
-
-  const visibles = useMemo(() => {
+    const visibles = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     if (!q) return productos;
     return productos.filter(
@@ -119,35 +117,12 @@ export default function Dashboard() {
       {/* ---------- HERO ---------- */}
       <section className="hero">
         <div className="container hero-inner">
-          <p className="hero-eyebrow">Entrega a domicilio</p>
-          <h1 className="hero-title">Pétalos &amp; Encanto</h1>
+          <p className="hero-eyebrow">Impresión y Publicidad Personalizada</p>
+          <h1 className="hero-title">CH Creaciones Publicitarias</h1>
           <p className="hero-text">
-            Arreglos y flores frescas para cada ocasión. Elige tu país, revisa el catálogo y
-            arma tu pedido en pocos pasos.
-          </p>
-
-          <div className="hero-paises">
-            <span className="hero-paises-label">
-              <Icon name="globe" size={15} />
-              <span>País de entrega</span>
-            </span>
-
-            <div className="pais-chips">
-              {paises.map((p) => (
-                <button
-                  key={p.nombre}
-                  className={`pais-chip${paisSeleccionado?.nombre === p.nombre ? ' is-active' : ''}`}
-                  onClick={() => setPaisSeleccionado(p)}
-                  aria-pressed={paisSeleccionado?.nombre === p.nombre}
-                >
-                  <span className="pais-chip-flag">
-                    <Bandera codigo={p.codigo} />
-                  </span>
-                  <span>{p.nombre}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+             Soluciones publicitarias personalizadas en DTF Textil, DTF UV, 
+             viniles, señalética, letreros, tazas, tarjetas de presentación y mucho más.
+          </p>          
         </div>
       </section>
 
@@ -181,7 +156,7 @@ export default function Dashboard() {
               <input
                 type="search"
                 className="input"
-                placeholder="Buscar flor…"
+                placeholder="Buscar producto publicitario..."
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 aria-label="Buscar productos"
@@ -193,7 +168,6 @@ export default function Dashboard() {
             {cargando
               ? 'Cargando catálogo…'
               : `${visibles.length} ${visibles.length === 1 ? 'producto' : 'productos'}`}
-            {paisSeleccionado && !cargando && ` · precios en ${moneda}`}
           </p>
 
           {cargando ? (
@@ -215,7 +189,7 @@ export default function Dashboard() {
               <h3 className="empty-title">Sin resultados</h3>
               <p className="empty-text">
                 {busqueda
-                  ? `No encontramos flores para "${busqueda}". Prueba con otro nombre.`
+                  ? `No encontramos ese producto para "${busqueda}". Prueba con otro nombre.`
                   : 'No hay productos disponibles en esta categoría.'}
               </p>
               <button className="btn btn-secondary" onClick={mostrarTodos}>
@@ -252,10 +226,7 @@ export default function Dashboard() {
                     <p className="prod-desc">{p.descripcion}</p>
 
                     <div className="prod-foot">
-                      <span className="price">
-                        <span className="prod-moneda">{moneda}</span>{' '}
-                        {fmt(convertirPrecio(p.precio, moneda))}
-                      </span>
+                      
 
                       {/* Sin sesión no se muestra el stock ni el botón de
                           agregar: la compra requiere cuenta iniciada. */}

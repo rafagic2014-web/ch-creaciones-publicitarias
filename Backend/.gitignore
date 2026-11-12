@@ -1,2 +1,8 @@
 node_modules/
 .env
+
+dist/
+.vscode/
+coverage/
+
+Database/*.sql
