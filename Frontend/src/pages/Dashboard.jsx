@@ -203,22 +203,15 @@ export default function Dashboard() {
                   <div className="prod-media">
                     <img
                       className="prod-img"
-                      src={p.imagen}
+                      src={`/img/${p.imagen}`}
                       alt={p.nombre}
                       loading="lazy"
                       decoding="async"
                       width="600"
                       height="400"
                     />
-                    {/* El stock solo se muestra con sesión iniciada */}
-                    {haySesion &&
-                      (p.stock > 0 ? (
-                        <span className="badge badge-success prod-badge">
-                          {p.stock} en stock
-                        </span>
-                      ) : (
-                        <span className="badge badge-danger prod-badge">Agotado</span>
-                      ))}
+                    {/* Stock oculto */}
+                    
                   </div>
 
                   <div className="prod-body">
