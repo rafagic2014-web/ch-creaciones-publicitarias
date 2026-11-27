@@ -1,0 +1,11 @@
+.field-error { margin: 0.3rem 0 0; font-size: 0.8rem; color: #b42318; }
+
+.admin-preview {
+  display: block;
+  max-width: 240px;
+  max-height: 180px;
+  object-fit: contain;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  background: #faf7f5;
+}

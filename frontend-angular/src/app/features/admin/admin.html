@@ -1,0 +1,275 @@
+<div class="page">
+  <div class="container">
+    <header class="page-head admin-head">
+      <div>
+        <p class="eyebrow">Panel de administración</p>
+        <h1 class="page-title">Gestión de catálogo</h1>
+        <p class="page-subtitle">
+          Sesión de {{ auth.user()?.nombre ?? 'administrador' }} · {{ productos().length }} productos ·
+          {{ categorias().length }} categorías
+        </p>
+      </div>
+
+      <button class="btn btn-secondary" (click)="auth.cerrarSesion()">
+        <app-icon name="logout" [size]="15" />
+        <span>Cerrar sesión</span>
+      </button>
+    </header>
+
+    @if (error()) {
+      <p class="form-alert admin-alert" role="alert">
+        <app-icon name="alert" [size]="16" />
+        <span>{{ error() }}</span>
+      </p>
+    }
+    @if (aviso()) {
+      <p class="form-alert form-alert-success admin-alert" role="status">
+        <app-icon name="checkCircle" [size]="16" />
+        <span>{{ aviso() }}</span>
+      </p>
+    }
+
+    <div class="admin-tabs" role="tablist">
+      <button role="tab" class="admin-tab" [class.is-active]="tab() === 'productos'"
+        [attr.aria-selected]="tab() === 'productos'" (click)="tab.set('productos')">
+        <app-icon name="package" [size]="15" /><span>Productos</span>
+      </button>
+      <button role="tab" class="admin-tab" [class.is-active]="tab() === 'categorias'"
+        [attr.aria-selected]="tab() === 'categorias'" (click)="tab.set('categorias')">
+        <app-icon name="settings" [size]="15" /><span>Categorías</span>
+      </button>
+    </div>
+
+    @if (tab() === 'productos') {
+      <!-- ---------- Formulario ---------- -->
+      <section class="card admin-form-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            {{ editando() ? 'Editar: ' + editando()!.nombre : 'Nuevo producto' }}
+          </h2>
+          @if (editando()) {
+            <button class="btn btn-ghost btn-sm" type="button" (click)="limpiar()">
+              <app-icon name="x" [size]="14" /><span>Cancelar</span>
+            </button>
+          }
+        </div>
+
+        <form class="card-body form-grid" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+          <div class="field form-grid-full">
+            <label class="label" for="p-nombre">Nombre</label>
+            <input id="p-nombre" class="input" formControlName="nombre" placeholder="Camiseta personalizada" />
+            @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+              <p class="field-error">Escribe el nombre (mínimo 3 letras).</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="label" for="p-categoria">Categoría</label>
+            <select id="p-categoria" class="select" formControlName="categoria_id">
+              <option value="">Sin categoría</option>
+              @for (c of categorias(); track c.id) {
+                <option [value]="c.id">{{ c.nombre }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="label" for="p-stock">Stock (opcional)</label>
+            <input id="p-stock" class="input" type="number" min="0" formControlName="stock" placeholder="0" />
+          </div>
+
+          <div class="field">
+            <label class="label" for="p-precio">Precio base interno (opcional)</label>
+            <input id="p-precio" class="input" type="number" min="0" step="0.01" formControlName="precio"
+              placeholder="No se muestra al público" />
+          </div>
+
+          <div class="field">
+            <label class="label" for="p-imagen">Imagen (JPG, PNG o WebP, máx. 3 MB)</label>
+            <input #archivoInput id="p-imagen" class="input" type="file"
+              accept="image/jpeg,image/png,image/webp" (change)="onArchivo($event)" />
+          </div>
+
+          <div class="field form-grid-full">
+            <label class="label" for="p-desc">Descripción</label>
+            <textarea id="p-desc" class="textarea" rows="3" formControlName="descripcion"
+              placeholder="Describe el producto…"></textarea>
+          </div>
+
+          @if (preview(); as src) {
+            <div class="field form-grid-full">
+              <p class="label">Vista previa</p>
+              <img class="admin-preview" [src]="src" alt="Vista previa de la nueva imagen" />
+            </div>
+          } @else if (editando(); as e) {
+            <div class="field form-grid-full">
+              <p class="label">Imagen actual (sube otra solo si quieres cambiarla)</p>
+              <img class="admin-preview" [src]="e.imagen | imagenUrl" [alt]="e.nombre" />
+            </div>
+          }
+
+          <div class="form-grid-full">
+            <button class="btn btn-primary" type="submit" [disabled]="enviando()">
+              @if (enviando()) {
+                <span class="spinner spinner-inverse"></span><span>Guardando…</span>
+              } @else {
+                <app-icon [name]="editando() ? 'check' : 'plus'" [size]="15" />
+                <span>{{ editando() ? 'Guardar cambios' : 'Crear producto' }}</span>
+              }
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ---------- Tabla ---------- -->
+      <section class="card admin-table-card">
+        <div class="card-head">
+          <h2 class="card-title">Productos</h2>
+          <button class="btn btn-ghost btn-sm" (click)="cargar()" [disabled]="cargando()">
+            <app-icon name="refresh" [size]="15" /><span>Actualizar</span>
+          </button>
+        </div>
+
+        <div class="card-body admin-user-filters">
+          <div class="field">
+            <label class="label" for="f-buscar">Buscar</label>
+            <div class="cat-search admin-user-search">
+              <app-icon name="search" [size]="16" />
+              <input id="f-buscar" type="search" class="input" placeholder="Nombre o descripción"
+                [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="f-estado">Estado</label>
+            <select id="f-estado" class="select" [value]="filtroEstado()"
+              (change)="filtroEstado.set($any($event.target).value)">
+              <option value="todos">Todos ({{ productos().length }})</option>
+              <option value="activos">Activos ({{ productos().length - inactivos() }})</option>
+              <option value="inactivos">Desactivados ({{ inactivos() }})</option>
+            </select>
+          </div>
+        </div>
+
+        @if (cargando()) {
+          <div class="card-body stack stack-3">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="skeleton-line"></div>
+            }
+          </div>
+        } @else {
+          <div class="table-scroll">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Categoría</th>
+                  <th>Estado</th>
+                  <th class="text-right">Stock</th>
+                  <th class="text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of visibles(); track p.id) {
+                  <tr [class.is-inactive]="p.estado_activo === 0">
+                    <td>
+                      <div class="cell-prod">
+                        <img class="cell-img" [src]="p.imagen | imagenUrl" alt="" loading="lazy" width="60" height="45" />
+                        <div class="cell-prod-info">
+                          <p class="cell-name">{{ p.nombre }}</p>
+                          <p class="cell-desc">{{ p.descripcion }}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      @if (nombreCategoria(p.categoria_id); as cat) {
+                        <span class="badge badge-neutral">{{ cat }}</span>
+                      } @else {
+                        <span class="text-subtle text-xs">—</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="badge" [class.badge-success]="p.estado_activo === 1"
+                        [class.badge-neutral]="p.estado_activo === 0">
+                        {{ p.estado_activo === 1 ? 'Activo' : 'Desactivado' }}
+                      </span>
+                    </td>
+                    <td class="text-right">
+                      <span class="badge" [class.badge-success]="p.stock > 0" [class.badge-danger]="p.stock <= 0">
+                        {{ p.stock }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="row row-2 cell-actions">
+                        <button class="btn btn-ghost btn-sm" (click)="editar(p)" [attr.aria-label]="'Editar ' + p.nombre">
+                          <app-icon name="pencil" [size]="15" />
+                        </button>
+                        @if (p.estado_activo === 1) {
+                          <button class="btn btn-danger-soft btn-sm" (click)="desactivar(p)"
+                            [attr.aria-label]="'Desactivar ' + p.nombre" title="Desactivar">
+                            <app-icon name="trash" [size]="15" />
+                          </button>
+                        } @else {
+                          <button class="btn btn-secondary btn-sm" (click)="reactivar(p)"
+                            [attr.aria-label]="'Reactivar ' + p.nombre" title="Reactivar">
+                            <app-icon name="refresh" [size]="15" />
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" class="text-muted text-sm">
+                      {{ productos().length === 0 ? 'Todavía no hay productos.' : 'Ningún producto coincide con el filtro.' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    } @else {
+      <!-- ---------- Categorías ---------- -->
+      <section class="card admin-form-card">
+        <div class="card-head"><h2 class="card-title">Nueva categoría</h2></div>
+        <form class="card-body form-grid" [formGroup]="formCategoria" (ngSubmit)="crearCategoria()" novalidate>
+          <div class="field form-grid-full">
+            <label class="label" for="c-nombre">Nombre</label>
+            <input id="c-nombre" class="input" formControlName="nombre" placeholder="Sublimación" />
+            @if (formCategoria.controls.nombre.touched && formCategoria.controls.nombre.invalid) {
+              <p class="field-error">Escribe el nombre (mínimo 3 letras).</p>
+            }
+          </div>
+          <div class="field form-grid-full">
+            <button class="btn btn-primary" type="submit" [disabled]="enviando()">
+              <app-icon name="plus" [size]="15" /><span>Crear categoría</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card admin-table-card">
+        <div class="card-head">
+          <h2 class="card-title">Categorías activas</h2>
+          <span class="badge badge-neutral">{{ categorias().length }}</span>
+        </div>
+
+        <ul class="cat-admin-list">
+          @for (c of categorias(); track c.id) {
+            <li class="cat-admin-item">
+              <span class="cat-admin-name">{{ c.nombre }}</span>
+              <button class="btn btn-danger-soft btn-sm" (click)="desactivarCategoria(c)"
+                [attr.aria-label]="'Desactivar ' + c.nombre">
+                <app-icon name="trash" [size]="15" />
+              </button>
+            </li>
+          } @empty {
+            <li class="card-body text-muted text-sm">No hay categorías registradas.</li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</div>

@@ -1,0 +1,120 @@
+<app-hero-carrusel (verCatalogo)="seccion.scrollIntoView({ behavior: 'smooth' })" />
+
+<section class="page" #seccion>
+    <div class="container">
+    <div class="trust">
+    <div class="trust-item"><app-icon name="tag" [size]="18" /> Personalizado con tu marca</div>
+    <div class="trust-item"><app-icon name="package" [size]="18" /> Para empresas y emprendedores</div>
+     <div class="trust-item"><app-icon name="shield" [size]="18" /> Cotización directa por WhatsApp</div>
+    </div>
+<section class="proceso">
+  <div class="container">
+    <app-seccion-titulo etiqueta="Cómo trabajamos">De tu idea al producto final</app-seccion-titulo>
+
+    <ol class="pasos">
+      @for (p of pasos; track p.n) {
+        <li class="paso">
+          <span class="paso-n">{{ p.n }}</span>
+          <h3>{{ p.titulo }}</h3>
+          <p>{{ p.texto }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<a class="btn-wa cta-btn" 
+[href]="linkWhatsapp" target="_blank" 
+rel="noopener">Escribir por WhatsApp</a>
+
+@if (seleccionado(); as p) {
+  <div class="modal-fondo" (click)="cerrar()">
+    <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="p.nombre" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-x" (click)="cerrar()" aria-label="Cerrar">×</button>
+      <img class="modal-img" [src]="'/img/' + p.imagen" [alt]="p.nombre" />
+      <div class="modal-body">
+        <h3>{{ p.nombre }}</h3>
+        <p>{{ p.descripcion }}</p>
+        <a class="btn-wa" [href]="linkDe(p)" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+}
+    
+    <div class="cat-toolbar">
+      <div class="cat-cats" role="group" aria-label="Categorías">
+        <button
+          class="cat-pill"
+          [class.is-active]="categoriaActiva() === null"
+          (click)="mostrarTodos()"
+          [attr.aria-pressed]="categoriaActiva() === null"
+        >
+          Todos
+        </button>
+
+        @for (c of categorias(); track c.id) {
+          <button
+            class="cat-pill"
+            [class.is-active]="categoriaActiva() === c.id"
+            (click)="filtrar(c.id)"
+            [attr.aria-pressed]="categoriaActiva() === c.id"
+          >
+            {{ c.nombre }}
+          </button>
+        }
+      </div>
+
+      <div class="cat-search">
+        <app-icon name="search" [size]="16" />
+        <input
+          type="search"
+          class="input"
+          placeholder="Buscar producto publicitario..."
+          aria-label="Buscar productos"
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+        />
+      </div>
+    </div>
+
+    <p class="cat-count">
+      @if (cargando()) {
+        Cargando catálogo…
+      } @else {
+        {{ visibles().length }} {{ visibles().length === 1 ? 'producto' : 'productos' }}
+      }
+    </p>
+
+    @if (cargando()) {
+      <div class="prod-grid">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+          <div class="skeleton-card">
+            <div class="skeleton-img"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line skeleton-line-sm"></div>
+            <div class="skeleton-line skeleton-line-xs"></div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="prod-grid">
+        @for (p of visibles(); track p.id) {
+          <app-producto-card [producto]="p" [puedeComprar]="puedeComprar()" (agregar)="agregar($event)" (ver)="ver($event)" />
+        } @empty {
+          <div class="empty">
+            <span class="empty-icon"><app-icon name="search" [size]="22" /></span>
+            <h3 class="empty-title">Sin resultados</h3>
+            <p class="empty-text">
+              @if (busqueda()) {
+                No encontramos ese producto para "{{ busqueda() }}". Prueba con otro nombre.
+              } @else {
+                No hay productos disponibles en esta categoría.
+              }
+            </p>
+            <button class="btn btn-secondary" (click)="mostrarTodos()">Ver todo el catálogo</button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

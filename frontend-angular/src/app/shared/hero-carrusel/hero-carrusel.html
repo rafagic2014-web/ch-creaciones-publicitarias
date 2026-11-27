@@ -1,0 +1,51 @@
+<section
+  class="cv"
+  (mouseenter)="pausado = true"
+  (mouseleave)="pausado = false"
+  aria-roledescription="carrusel"
+>
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+
+  <div class="container cv-inner">
+    @for (s of slides; track s.titulo; let i = $index) {
+      <article class="slide" [ngClass]="{ 'is-active': i === actual() }" [attr.aria-hidden]="i !== actual()">
+        <div class="texto">
+          <p class="etiqueta">{{ s.etiqueta }}</p>
+          <h1>{{ s.titulo }}</h1>
+          <p class="desc">{{ s.texto }}</p>
+
+          <div class="acciones">
+            <button type="button" class="btn btn-primary" (click)="verCatalogo.emit()">Ver catálogo</button>
+            <a class="btn-outline-light" [href]="linkWhatsapp" target="_blank" rel="noopener">
+              Cotizar por WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div class="visual">
+          <img [src]="'/img/' + s.imagen" [alt]="s.titulo" width="640" height="480" />
+        </div>
+      </article>
+    }
+
+    <div class="controles">
+      <button type="button" class="flecha" (click)="anterior()" aria-label="Anterior">‹</button>
+
+      <div class="puntos">
+        @for (s of slides; track s.titulo; let i = $index) {
+          <button
+            type="button"
+            class="punto"
+            [ngClass]="{ 'is-active': i === actual() }"
+            (click)="ir(i)"
+            [attr.aria-label]="'Ir a la diapositiva ' + (i + 1)"
+          ></button>
+        }
+      </div>
+
+      <button type="button" class="flecha" (click)="siguiente()" aria-label="Siguiente">›</button>
+    </div>
+  </div>
+</section>
