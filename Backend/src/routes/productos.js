@@ -1,6 +1,7 @@
 // IMPORTAR EXPRESS
 const express = require('express');
 const router = express.Router();
+const subirImagen = require('../middlewares/upload_middleware');
 
 /**
  * IMPORTAR MIDDLEWARES
@@ -71,6 +72,7 @@ router.post(
   '/',
   verificarToken,
   esAdmin,
+  subirImagen,
   productosController.createProducto
 );
 
@@ -85,6 +87,7 @@ router.put(
   '/:id',
   verificarToken,
   esAdmin,
+  subirImagen,
   productosController.updateProducto
 );
 

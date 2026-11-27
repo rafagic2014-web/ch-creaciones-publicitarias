@@ -3,7 +3,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 require('dotenv').config();
 const connection = require('./bd/connections');
-
+const path = require('path');
 // inicializar app
 const app = express();
 
@@ -11,6 +11,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 // ruta prueba
 app.get('/', (req, res) => {

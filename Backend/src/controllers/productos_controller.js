@@ -1,139 +1,99 @@
 // IMPORTAR CONEXIÓN BD
 const connection = require('../bd/connections');
+// Convierte '' / undefined a 0; el resto a número
+const aNumero = (v) => (v === undefined || v === null || v === '' ? 0 : Number(v));
 
-/**
- * ======================================================
- * OBTENER PRODUCTOS (PÚBLICO)
- * ======================================================
- */
+// Datos comunes de crear y editar, ya validados. Devuelve { error } o { datos }.
+const leerDatos = (body) => {
+  const nombre = String(body.nombre || '').trim();
+  const precio = aNumero(body.precio);
+  const stock = aNumero(body.stock);
+
+  if (!nombre) return { error: 'El nombre es obligatorio' };
+  if (!Number.isFinite(precio) || precio < 0) return { error: 'Precio inválido' };
+  if (!Number.isInteger(stock) || stock < 0) return { error: 'Stock inválido' };
+
+  return {
+    datos: {
+      nombre,
+      descripcion: body.descripcion || '',
+      precio,
+      stock,
+      categoriaId: body.categoria_id ? Number(body.categoria_id) : null,
+    },
+  };
+};
+
+// PÚBLICO: ya no se envía el precio (se cotiza por WhatsApp)
 const getProductos = (req, res) => {
-
-  const sql =`
-    SELECT * FROM productos
+  const sql = `
+    SELECT id, nombre, descripcion, stock, imagen, categoria_id, estado_activo
+    FROM productos
     WHERE estado_activo = true
     ORDER BY id
   `;
-
   connection.query(sql, (err, results) => {
-
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-
+    if (err) return res.status(500).json({ error: err.message });
     res.json(results);
   });
 };
 
+const getProductosPorCategoria = (req, res) => {
+  const { categoria_id } = req.params;
+  const sql = `
+    SELECT id, nombre, descripcion, stock, imagen, categoria_id, estado_activo
+    FROM productos
+    WHERE categoria_id = ? AND estado_activo = true
+    ORDER BY id
+  `;
+  connection.query(sql, [categoria_id], (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(results);
+  });
+};
 
-/**
- * ======================================================
- * CREAR PRODUCTO
- * ======================================================
- */
 const createProducto = (req, res) => {
+  const { error, datos } = leerDatos(req.body);
+  if (error) return res.status(400).json({ mensaje: error });
 
-  const { nombre, descripcion, precio, stock, imagen, categoria_id } = req.body;
+  const imagen = req.file ? `uploads/${req.file.filename}` : '';
 
-  if (!nombre || !precio) {
-    return res.status(400).json({
- mensaje: 'Nombre y precio son obligatorios'
-    });
-  }
-
-  const sql =`
+  const sql = `
     INSERT INTO productos (nombre, descripcion, precio, stock, imagen, categoria_id)
     VALUES (?, ?, ?, ?, ?, ?)
   `;
 
-  connection.query(sql,
-    [nombre, descripcion, precio, stock, imagen, categoria_id],
-    (err) => {
-
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
-
- res.json({ mensaje: 'Producto creado' });
-    }
-  );
-};
-
-
-/**
- * ======================================================
- * FILTRAR POR CATEGORÍA
- * ======================================================
- */
-const getProductosPorCategoria = (req, res) => {
-
-  const { categoria_id } = req.params;
-
-  const sql =`
-    SELECT * FROM productos
-    WHERE categoria_id = ? AND estado_activo = true
-    ORDER BY id
-  `;
-
-  connection.query(sql, [categoria_id], (err, results) => {
-
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-
-    res.json(results);
-  });
-};
-
-
-/**
- * ======================================================
- * ACTUALIZAR PRODUCTO
- * ======================================================
- */
-
-
-const updateProducto = (req, res) => {
-
-  const { id } = req.params;
-  const { nombre, descripcion, precio, stock, imagen } = req.body;
-
-  // El formulario manda '' cuando la categoría es "Sin categoría".
-  // MySQL en modo estricto rechaza '' en una columna INT, así que
-  // se traduce a NULL antes de arrivear.
-  const categoriaId =
-    req.body.categoria_id === '' || req.body.categoria_id === undefined
-      ? null
-      : req.body.categoria_id;
-
-  const sql =`
-    UPDATE productos SET
-      nombre = ?,
-      descripcion = ?,
-      precio = ?,
-      stock = ?,
-      imagen = ?,
-      categoria_id = ?
-    WHERE id = ?
-  `;
-
   connection.query(
     sql,
-    [nombre, descripcion, precio, stock, imagen, categoriaId, id],
+    [datos.nombre, datos.descripcion, datos.precio, datos.stock, imagen, datos.categoriaId],
     (err, result) => {
-
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
-
-      if (result.affectedRows === 0) {
-        return res.status(404).json({
- mensaje: "Producto no existe"
-        });
-      }
-
- res.json({ mensaje: "Producto actualizado" });
+      if (err) return res.status(500).json({ error: err.message });
+      res.status(201).json({ mensaje: 'Producto creado', id: result.insertId });
     }
   );
+};
+
+const updateProducto = (req, res) => {
+  const { id } = req.params;
+  const { error, datos } = leerDatos(req.body);
+  if (error) return res.status(400).json({ mensaje: error });
+
+  const campos = ['nombre = ?', 'descripcion = ?', 'precio = ?', 'stock = ?', 'categoria_id = ?'];
+  const valores = [datos.nombre, datos.descripcion, datos.precio, datos.stock, datos.categoriaId];
+
+  // Solo se cambia la imagen si el admin subió una nueva
+  if (req.file) {
+    campos.push('imagen = ?');
+    valores.push(`uploads/${req.file.filename}`);
+  }
+
+  valores.push(id);
+
+  connection.query(`UPDATE productos SET ${campos.join(', ')} WHERE id = ?`, valores, (err, result) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (result.affectedRows === 0) return res.status(404).json({ mensaje: 'Producto no existe' });
+    res.json({ mensaje: 'Producto actualizado' });
+  });
 };
 
 /**

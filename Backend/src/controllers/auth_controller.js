@@ -152,7 +152,7 @@ const login = async (req, res) => {
     );
 
     if (results.length === 0) {
- return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+ return res.status(404).json({ mensaje: 'Correo o contraseña incorrectos' });
     }
 
     const user = results[0];
@@ -160,7 +160,7 @@ const login = async (req, res) => {
     const validPassword = await bcrypt.compare(password, user.password);
 
     if (!validPassword) {
- return res.status(401).json({ mensaje: 'Contraseña incorrecta' });
+ return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos' });
     }
 
     if (user.estado_activo === 0) {
