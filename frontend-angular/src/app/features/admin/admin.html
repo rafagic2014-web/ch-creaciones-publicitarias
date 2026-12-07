@@ -73,6 +73,16 @@
             </select>
           </div>
 
+          <div class="field form-grid-full">
+            <label class="label" for="p-padre">Es variante de (opcional)</label>
+            <select id="p-padre" class="select" formControlName="producto_padre_id">
+              <option value="">Ninguno: es un producto principal</option>
+              @for (p of principales(); track p.id) {
+                <option [value]="p.id">{{ p.nombre }}</option>
+              }
+            </select>
+          </div>
+
           <div class="field">
             <label class="label" for="p-stock">Stock (opcional)</label>
             <input id="p-stock" class="input" type="number" min="0" formControlName="stock" placeholder="0" />
@@ -177,6 +187,9 @@
                         <img class="cell-img" [src]="p.imagen | imagenUrl" alt="" loading="lazy" width="60" height="45" />
                         <div class="cell-prod-info">
                           <p class="cell-name">{{ p.nombre }}</p>
+                              @if (p.producto_padre_id) {
+                                    <span class="badge badge-info">Variante de {{ nombreProducto(p.producto_padre_id) }}</span>
+                                  }
                           <p class="cell-desc">{{ p.descripcion }}</p>
                         </div>
                       </div>

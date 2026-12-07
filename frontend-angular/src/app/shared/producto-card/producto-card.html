@@ -1,7 +1,17 @@
 <article class="prod-card">
   <button type="button" class="prod-media" (click)="ver.emit(producto)" [attr.aria-label]="'Ver ' + producto.nombre">
-    <img class="prod-img" [src]="'/img/' + producto.imagen" [alt]="producto.nombre"
-       loading="lazy" decoding="async" width="600" height="450" />
+    <img
+      class="prod-img"
+      [src]="producto.imagen | imagenUrl"
+      [alt]="producto.nombre"
+      loading="lazy"
+      decoding="async"
+      width="600"
+      height="450"
+    />
+    @if (variantes > 0) {
+      <span class="prod-badge">+{{ variantes }} {{ variantes === 1 ? 'modelo' : 'modelos' }}</span>
+    }
   </button>
 
   <div class="prod-body">
@@ -13,16 +23,13 @@
         Cotizar por WhatsApp
       </a>
 
-      @if (puedeComprar) {
-        @if (producto.stock > 0) {
-          <button class="btn btn-primary btn-sm" (click)="agregar.emit(producto)">
-            <app-icon name="plus" [size]="15" />
-            <span>Agregar</span>
-          </button>
-        } @else {
-          <span class="badge badge-neutral">Sin stock</span>
-        }
+       @if (puedeComprar) {
+        <button class="btn btn-primary btn-sm" (click)="agregar.emit(producto)">
+          <app-icon name="plus" [size]="15" />
+          <span>Añadir a mi lista</span>
+        </button>
       }
+      
     </div>
   </div>
 </article>

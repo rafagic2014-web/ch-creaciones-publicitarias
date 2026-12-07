@@ -21,19 +21,20 @@ export const routes: Routes = [
         loadComponent: () => import('./features/carrito/carrito').then((m) => m.Carrito),
       },
       {
-        path: 'pago',
+        path: 'mis-solicitudes',
         canActivate: [authGuard],
-        loadComponent: () => import('./features/pago/pago').then((m) => m.Pago),
-      },
-      {
-        path: 'resumen',
-        canActivate: [authGuard],
-        loadComponent: () => import('./features/resumen/resumen').then((m) => m.Resumen),
+        loadComponent: () => import('./features/solicitudes/solicitudes').then((m) => m.Solicitudes),
       },
       {
         path: 'admin',
         canActivate: [authGuard, adminGuard],
         loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),
+      },
+      {
+        path: 'admin/solicitudes',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () =>
+          import('./features/admin-solicitudes/admin-solicitudes').then((m) => m.AdminSolicitudes),
       },
     ],
   },

@@ -44,11 +44,21 @@ export class Admin implements OnInit, OnDestroy {
     descripcion: [''],
     precio: [''], // interno y opcional: nunca se muestra al público
     stock: [''],
+    producto_padre_id: [''],        // <-- NUEVO
   });
 
   protected formCategoria = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(3)]],
   });
+
+  // Solo los principales pueden tener variantes; se excluye el que se edita
+  protected principales = computed(() =>
+    this.productos().filter((p) => !p.producto_padre_id && p.id !== this.editando()?.id)
+  );
+
+  protected nombreProducto(id?: number | null): string {
+    return this.productos().find((p) => p.id === id)?.nombre ?? '';
+  }
 
   protected inactivos = computed(() => this.productos().filter((p) => p.estado_activo === 0).length);
 
@@ -143,6 +153,7 @@ export class Admin implements OnInit, OnDestroy {
     datos.append('categoria_id', v.categoria_id);
     datos.append('precio', v.precio);
     datos.append('stock', v.stock);
+    datos.append('producto_padre_id', v.producto_padre_id);   // <-- NUEVO
     if (this.archivo) datos.append('imagen', this.archivo);
 
     const editando = this.editando();
@@ -175,6 +186,7 @@ export class Admin implements OnInit, OnDestroy {
       descripcion: p.descripcion ?? '',
       precio: p.precio != null ? String(p.precio) : '',
       stock: p.stock != null ? String(p.stock) : '',
+      producto_padre_id: p.producto_padre_id ? String(p.producto_padre_id) : '',   // <-- NUEVO
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -185,7 +197,7 @@ export class Admin implements OnInit, OnDestroy {
     this.archivo = null;
     const input = this.inputArchivo();
     if (input) input.nativeElement.value = '';
-    this.form.reset({ nombre: '', categoria_id: '', descripcion: '', precio: '', stock: '' });
+    this.form.reset({ nombre: '', categoria_id: '', descripcion: '', precio: '', stock: '', producto_padre_id: ''});
   }
 
   protected desactivar(p: Producto) {

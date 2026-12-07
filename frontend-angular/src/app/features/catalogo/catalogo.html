@@ -31,11 +31,24 @@ rel="noopener">Escribir por WhatsApp</a>
   <div class="modal-fondo" (click)="cerrar()">
     <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="p.nombre" (click)="$event.stopPropagation()">
       <button type="button" class="modal-x" (click)="cerrar()" aria-label="Cerrar">×</button>
-      <img class="modal-img" [src]="'/img/' + p.imagen" [alt]="p.nombre" />
+      <img class="modal-img" [src]="p.imagen | imagenUrl" [alt]="p.nombre" />
+      @if (grupo().length > 1) {
+        <div class="modal-thumbs">
+          @for (g of grupo(); track g.id; let i = $index) {
+           <button type="button" class="thumb" [class.is-active]="i === indice()"
+             (click)="indice.set(i)" [attr.aria-label]="g.nombre">
+             <img [src]="g.imagen | imagenUrl" alt="" />
+           </button>
+          }
+        </div>
+      }     
       <div class="modal-body">
         <h3>{{ p.nombre }}</h3>
         <p>{{ p.descripcion }}</p>
         <a class="btn-wa" [href]="linkDe(p)" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+        @if (puedeComprar()) {
+          <button type="button" class="btn btn-primary" (click)="agregar(p)">Añadir a mi lista</button>
+        }
       </div>
     </div>
   </div>
@@ -99,7 +112,8 @@ rel="noopener">Escribir por WhatsApp</a>
     } @else {
       <div class="prod-grid">
         @for (p of visibles(); track p.id) {
-          <app-producto-card [producto]="p" [puedeComprar]="puedeComprar()" (agregar)="agregar($event)" (ver)="ver($event)" />
+          <app-producto-card [producto]="p" [variantes]="variantesDe(p.id).length"
+          [puedeComprar]="puedeComprar()" (agregar)="agregar($event)" (ver)="ver($event)" />
         } @empty {
           <div class="empty">
             <span class="empty-icon"><app-icon name="search" [size]="22" /></span>

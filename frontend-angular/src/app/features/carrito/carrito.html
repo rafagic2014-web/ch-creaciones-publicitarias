@@ -1,1 +1,79 @@
-<p>carrito works!</p>
+<div class="page">
+  <div class="container cz-wrap">
+    <a routerLink="/" class="cz-back"><app-icon name="arrowLeft" [size]="15" /><span>Seguir viendo productos</span></a>
+
+    @if (linkWhatsapp(); as url) {
+      <section class="cz-ok">
+        <span class="cz-ok-ico"><app-icon name="checkCircle" [size]="30" /></span>
+        <h1>¡Solicitud #{{ idEnviado() }} guardada!</h1>
+        <p>Falta un paso: envíanos el mensaje por WhatsApp para que te respondamos con la cotización.</p>
+        <a class="cz-wa" [href]="url" target="_blank" rel="noopener">Abrir WhatsApp</a>
+        <a routerLink="/mis-solicitudes" class="cz-link">Ver mis solicitudes</a>
+      </section>
+    } @else {
+      <h1 class="cz-title">Mi lista de cotización</h1>
+
+      @if (lista.items().length === 0) {
+        <div class="cz-empty">
+          <app-icon name="package" [size]="30" />
+          <h2>Tu lista está vacía</h2>
+          <p>Añade productos desde el catálogo y envíanos tu solicitud.</p>
+          <a routerLink="/" class="btn btn-primary">Ver catálogo</a>
+        </div>
+      } @else {
+        <div class="cz-grid">
+          <ul class="cz-items">
+            @for (i of lista.items(); track i.id) {
+              <li class="cz-item">
+                <img [src]="i.imagen | imagenUrl" alt="" width="72" height="72" />
+                <p class="cz-name">{{ i.nombre }}</p>
+
+                <div class="cz-qty">
+                  <button type="button" (click)="lista.actualizarCantidad(i.id, i.cantidad - 1)" aria-label="Quitar uno">
+                    <app-icon name="minus" [size]="14" />
+                  </button>
+                  <input type="number" min="1" max="9999" [value]="i.cantidad"
+                    (change)="cambiar(i, $event)" aria-label="Cantidad" />
+                  <button type="button" (click)="lista.actualizarCantidad(i.id, i.cantidad + 1)" aria-label="Agregar uno">
+                    <app-icon name="plus" [size]="14" />
+                  </button>
+                </div>
+
+                <button type="button" class="cz-del" (click)="lista.eliminar(i.id)" [attr.aria-label]="'Quitar ' + i.nombre">
+                  <app-icon name="trash" [size]="16" />
+                </button>
+              </li>
+            }
+          </ul>
+
+          <aside class="cz-card">
+            <h2>Tu solicitud</h2>
+            <p class="cz-sub">{{ lista.articulos() }} unidades en {{ lista.items().length }} productos</p>
+
+            @if (error()) {
+              <p class="cz-alert" role="alert"><app-icon name="alert" [size]="16" /><span>{{ error() }}</span></p>
+            }
+
+            <div class="cz-field">
+              <label for="c-tel">Teléfono (opcional)</label>
+              <input id="c-tel" type="tel" placeholder="0999999999"
+                [ngModel]="telefono()" (ngModelChange)="telefono.set($event)" />
+            </div>
+
+            <div class="cz-field">
+              <label for="c-nota">Detalles (opcional)</label>
+              <textarea id="c-nota" rows="4" maxlength="500"
+                placeholder="Medidas, colores, fecha que lo necesitas…"
+                [ngModel]="nota()" (ngModelChange)="nota.set($event)"></textarea>
+            </div>
+
+            <button type="button" class="cz-btn" (click)="enviar()" [disabled]="enviando()">
+              {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
+            </button>
+            <p class="cz-hint">Te responderemos por WhatsApp con el precio actualizado.</p>
+          </aside>
+        </div>
+      }
+    }
+  </div>
+</div>

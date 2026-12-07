@@ -7,6 +7,7 @@ export interface Producto {
   imagen: string;
   categoria_id?: number | null;
   estado_activo?: number;
+  producto_padre_id?: number | null;
 }
 
 export interface ItemCarrito extends Producto {

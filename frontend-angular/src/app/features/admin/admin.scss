@@ -9,3 +9,19 @@
   border-radius: 12px;
   background: #faf7f5;
 }
+
+/* Las acciones quedan fijas a la derecha al hacer scroll */
+.table th:last-child,
+.table td:last-child {
+  position: sticky;
+  right: 0;
+  background: #fff;
+  box-shadow: -10px 0 10px -10px rgba(0, 0, 0, 0.18);
+}
+.table tr.is-inactive td:last-child { background: #faf7f5; }
+
+@media (max-width: 760px) {
+  .table th:nth-child(2),
+  .table td:nth-child(2) { display: none; }   /* categoría */
+  .cell-desc { display: none; }
+}

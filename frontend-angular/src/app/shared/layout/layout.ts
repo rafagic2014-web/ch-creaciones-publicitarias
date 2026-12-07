@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from '../../core/services/auth.service';
 import { CarritoService } from '../../core/services/carrito.service';
 import { Icon } from '../icon/icon';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-layout',
@@ -12,6 +13,7 @@ import { Icon } from '../icon/icon';
 export class Layout {
   protected auth = inject(AuthService);
   protected carrito = inject(CarritoService);
+  protected toast = inject(ToastService);
   private router = inject(Router);
 
   protected anio = new Date().getFullYear();

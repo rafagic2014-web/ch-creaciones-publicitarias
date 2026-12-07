@@ -1,0 +1,53 @@
+<div class="page">
+  <div class="container cz-wrap">
+    <a routerLink="/admin" class="cz-back"><app-icon name="arrowLeft" [size]="15" /><span>Volver al panel</span></a>
+    <h1 class="cz-title">Solicitudes de cotización</h1>
+
+    <div class="cz-filters">
+      @for (f of filtros; track f.valor) {
+        <button type="button" class="cz-chip" [class.is-active]="filtro() === f.valor" (click)="filtro.set(f.valor)">
+          {{ f.texto }} ({{ contar(f.valor) }})
+        </button>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="cz-alert" role="alert"><app-icon name="alert" [size]="16" /><span>{{ error() }}</span></p>
+    }
+
+    @if (cargando()) {
+      <p class="cz-sub">Cargando…</p>
+    } @else {
+      @for (c of visibles(); track c.id) {
+        <article class="cz-sol">
+          <header>
+            <div>
+              <h2>#{{ c.id }} · {{ c.cliente }}</h2>
+              <p class="cz-meta">{{ c.email }} · {{ c.creado_en | date: 'dd/MM/yyyy HH:mm' }}</p>
+              @if (c.telefono) { <p class="cz-meta">Tel: {{ c.telefono }}</p> }
+            </div>
+
+            <select class="cz-select" (change)="cambiar(c, $any($event.target).value)" aria-label="Estado de la solicitud">
+              @for (e of estados; track e.valor) {
+                <option [value]="e.valor" [selected]="e.valor === c.estado">{{ e.texto }}</option>
+              }
+            </select>
+          </header>
+
+          <ul class="cz-lines">
+            @for (i of c.items; track $index) {
+              <li><b>{{ i.cantidad }} ×</b> {{ i.nombre }}</li>
+            }
+          </ul>
+          @if (c.nota) { <p class="cz-note">{{ c.nota }}</p> }
+
+          @if (waCliente(c); as url) {
+            <a class="cz-wa cz-wa-sm" [href]="url" target="_blank" rel="noopener">Responder por WhatsApp</a>
+          }
+        </article>
+      } @empty {
+        <div class="cz-empty"><h2>No hay solicitudes en este filtro</h2></div>
+      }
+    }
+  </div>
+</div>

@@ -4,9 +4,11 @@ import { environment } from '../../environments/environment';
 @Pipe({ name: 'imagenUrl' })
 export class ImagenUrlPipe implements PipeTransform {
   transform(imagen?: string | null): string {
-    if (!imagen) return '/ch-logo.jpeg'; // sin foto: se muestra el logo
+    if (!imagen) return '/ch-logo.jpeg';
     if (/^https?:\/\//.test(imagen)) return imagen;
-    if (imagen.startsWith('uploads/')) return `${environment.serverUrl}/${imagen}`;
-    return `/img/${imagen.replace(/^\/?img\//, '')}`;
+
+    const limpia = imagen.replace(/^\/+/, '');
+    if (limpia.startsWith('uploads/')) return `${environment.serverUrl}/${limpia}`;
+    return `/img/${limpia.replace(/^img\//, '')}`;
   }
 }

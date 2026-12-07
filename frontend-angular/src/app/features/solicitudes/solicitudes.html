@@ -1,0 +1,42 @@
+<div class="page">
+  <div class="container cz-wrap">
+    <a routerLink="/" class="cz-back"><app-icon name="arrowLeft" [size]="15" /><span>Volver al catálogo</span></a>
+    <h1 class="cz-title">Mis solicitudes</h1>
+
+    @if (error()) {
+      <p class="cz-alert" role="alert"><app-icon name="alert" [size]="16" /><span>{{ error() }}</span></p>
+    }
+
+    @if (cargando()) {
+      <p class="cz-sub">Cargando…</p>
+    } @else {
+      @for (c of lista(); track c.id) {
+        <article class="cz-sol">
+          <header>
+            <div>
+              <h2>Solicitud #{{ c.id }}</h2>
+              <p class="cz-meta">{{ c.creado_en | date: 'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+            <span class="cz-badge" [attr.data-estado]="c.estado">{{ estados[c.estado] }}</span>
+          </header>
+
+          <ul class="cz-lines">
+            @for (i of c.items; track $index) {
+              <li><b>{{ i.cantidad }} ×</b> {{ i.nombre }}</li>
+            }
+          </ul>
+          @if (c.nota) {
+            <p class="cz-note">{{ c.nota }}</p>
+          }
+        </article>
+      } @empty {
+        <div class="cz-empty">
+          <app-icon name="package" [size]="30" />
+          <h2>Aún no tienes solicitudes</h2>
+          <p>Cuando envíes una lista de cotización, aparecerá aquí.</p>
+          <a routerLink="/" class="btn btn-primary">Ver catálogo</a>
+        </div>
+      }
+    }
+  </div>
+</div>
