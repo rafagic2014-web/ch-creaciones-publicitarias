@@ -6,12 +6,15 @@ const connection = require('./bd/connections');
 const path = require('path');
 // inicializar app
 const app = express();
+// cotizaciones
+const cotizacionesRoutes = require('./routes/cotizaciones');
 
 // middlewares
 app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+
 
 // ruta prueba
 app.get('/', (req, res) => {
@@ -29,6 +32,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/productos', productosRoutes);
 app.use('/api/categorias', categoriasRoutes);
 app.use('/api/pedidos', pedidosRoutes);
+app.use('/api/cotizaciones', cotizacionesRoutes);
 
 // ruta inexistente: se responde en JSON para que el frontend
 // pueda leer res.data.mensaje en vez de recibir HTML

@@ -12,6 +12,11 @@ const leerDatos = (body) => {
   if (!nombre) return { error: 'El nombre es obligatorio' };
   if (!Number.isFinite(precio) || precio < 0) return { error: 'Precio inválido' };
   if (!Number.isInteger(stock) || stock < 0) return { error: 'Stock inválido' };
+  
+  const padreId = body.producto_padre_id ? Number(body.producto_padre_id) : null;
+  if (padreId !== null && (!Number.isInteger(padreId) || padreId < 1)) {
+    return { error: 'Producto principal inválido' };
+  }
 
   return {
     datos: {
@@ -20,6 +25,7 @@ const leerDatos = (body) => {
       precio,
       stock,
       categoriaId: body.categoria_id ? Number(body.categoria_id) : null,
+      padreId,
     },
   };
 };
@@ -27,7 +33,7 @@ const leerDatos = (body) => {
 // PÚBLICO: ya no se envía el precio (se cotiza por WhatsApp)
 const getProductos = (req, res) => {
   const sql = `
-    SELECT id, nombre, descripcion, stock, imagen, categoria_id, estado_activo
+    SELECT id, nombre, descripcion, stock, imagen, categoria_id, producto_padre_id, estado_activo
     FROM productos
     WHERE estado_activo = true
     ORDER BY id
@@ -41,12 +47,14 @@ const getProductos = (req, res) => {
 const getProductosPorCategoria = (req, res) => {
   const { categoria_id } = req.params;
   const sql = `
-    SELECT id, nombre, descripcion, stock, imagen, categoria_id, estado_activo
+    SELECT id, nombre, descripcion, stock, imagen, categoria_id, producto_padre_id, estado_activo
     FROM productos
-    WHERE categoria_id = ? AND estado_activo = true
+    WHERE estado_activo = true
+      AND (categoria_id = ?
+           OR producto_padre_id IN (SELECT id FROM (SELECT id FROM productos WHERE categoria_id = ?) AS t))
     ORDER BY id
   `;
-  connection.query(sql, [categoria_id], (err, results) => {
+  connection.query(sql, [categoria_id, categoria_id], (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json(results);
   });
@@ -59,13 +67,13 @@ const createProducto = (req, res) => {
   const imagen = req.file ? `uploads/${req.file.filename}` : '';
 
   const sql = `
-    INSERT INTO productos (nombre, descripcion, precio, stock, imagen, categoria_id)
+    INSERT INTO productos (nombre, descripcion, precio, stock, imagen, categoria_id, producto_padre_id)
     VALUES (?, ?, ?, ?, ?, ?)
   `;
 
   connection.query(
     sql,
-    [datos.nombre, datos.descripcion, datos.precio, datos.stock, imagen, datos.categoriaId],
+    [datos.nombre, datos.descripcion, datos.precio, datos.stock, imagen, datos.categoriaId,  datos.padreId],
     (err, result) => {
       if (err) return res.status(500).json({ error: err.message });
       res.status(201).json({ mensaje: 'Producto creado', id: result.insertId });
@@ -78,13 +86,17 @@ const updateProducto = (req, res) => {
   const { error, datos } = leerDatos(req.body);
   if (error) return res.status(400).json({ mensaje: error });
 
-  const campos = ['nombre = ?', 'descripcion = ?', 'precio = ?', 'stock = ?', 'categoria_id = ?'];
-  const valores = [datos.nombre, datos.descripcion, datos.precio, datos.stock, datos.categoriaId];
+  const campos = ['nombre = ?', 'descripcion = ?', 'precio = ?', 'stock = ?', 'categoria_id = ?', 'producto_padre_id = ?'];
+  const valores = [datos.nombre, datos.descripcion, datos.precio, datos.stock, datos.categoriaId, datos.padreId];
 
   // Solo se cambia la imagen si el admin subió una nueva
   if (req.file) {
     campos.push('imagen = ?');
     valores.push(`uploads/${req.file.filename}`);
+  }
+
+  if (datos.padreId === Number(id)) {
+    return res.status(400).json({ mensaje: 'Un producto no puede ser variante de sí mismo' });
   }
 
   valores.push(id);
