@@ -3,6 +3,8 @@ const connection = require('../bd/connections');
 const ESTADOS = ['nueva', 'cotizada', 'cerrada'];
 const TELEFONO = /^[0-9+\s-]{7,20}$/;
 
+const { avisarNuevaSolicitud } = require('../lib/correo');
+
 // Agrega a cada cotización su lista de productos
 const adjuntarItems = (cotizaciones, res) => {
   if (cotizaciones.length === 0) return res.json([]);
@@ -78,6 +80,14 @@ const crear = (req, res) => {
                 connection.query('DELETE FROM cotizaciones WHERE id = ?', [r.insertId], () => {});
                 return res.status(500).json({ mensaje: 'No se pudo guardar la solicitud' });
               }
+              avisarNuevaSolicitud({
+                id: r.insertId,
+                cliente: req.user.nombre,
+                email: req.user.email,
+                telefono: tel,
+                nota: texto,
+                items: filas.map((f) => ({ nombre: f[2], cantidad: f[3] })),
+              });
               res.status(201).json({ mensaje: 'Solicitud guardada', id: r.insertId });
             }
           );
@@ -132,4 +142,14 @@ const cambiarEstado = (req, res) => {
   });
 };
 
-module.exports = { crear, mias, listarAdmin, cambiarEstado };
+const contarNuevas = (req, res) => {
+  connection.query("SELECT COUNT(*) AS total FROM cotizaciones WHERE estado = 'nueva'", (err, rows) => {
+    if (err) {
+      console.error('ERROR CONTAR NUEVAS:', err);
+      return res.status(500).json({ mensaje: 'No se pudo contar' });
+    }
+    res.json({ total: rows[0].total });
+  });
+};
+
+module.exports = { crear, mias, listarAdmin, cambiarEstado, contarNuevas };

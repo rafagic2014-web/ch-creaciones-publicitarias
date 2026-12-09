@@ -68,7 +68,7 @@ const createProducto = (req, res) => {
 
   const sql = `
     INSERT INTO productos (nombre, descripcion, precio, stock, imagen, categoria_id, producto_padre_id)
-    VALUES (?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `;
 
   connection.query(

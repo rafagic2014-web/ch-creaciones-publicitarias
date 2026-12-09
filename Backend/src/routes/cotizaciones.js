@@ -9,5 +9,6 @@ router.post('/', verificarToken, ctrl.crear);
 router.get('/mias', verificarToken, ctrl.mias);
 router.get('/admin', verificarToken, esAdmin, ctrl.listarAdmin);
 router.patch('/:id/estado', verificarToken, esAdmin, ctrl.cambiarEstado);
+router.get('/admin/nuevas', verificarToken, esAdmin, ctrl.contarNuevas);
 
 module.exports = router;
