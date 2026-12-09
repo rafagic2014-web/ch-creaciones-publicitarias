@@ -31,8 +31,19 @@
         <a routerLink="/admin/solicitudes" routerLinkActive="is-active" class="nav-link">
           <app-icon name="package" [size]="16" />
           <span>Solicitudes</span>
+          @if (cotizaciones.nuevas() > 0) {
+            <span class="nav-count">{{ cotizaciones.nuevas() }}</span>
+          }
         </a>
       } @else if (auth.haySesion()) {
+         <a routerLink="/carrito" routerLinkActive="is-active" class="nav-link">
+          <app-icon name="cart" [size]="16" />
+          <span>Mi lista</span>
+          @if (carrito.articulos() > 0) {
+            <span class="nav-count">{{ carrito.articulos() }}</span>
+          }
+        </a>
+
         <a routerLink="/mis-solicitudes" routerLinkActive="is-active" class="nav-link">
           <app-icon name="package" [size]="16" />
           <span>Mis solicitudes</span>

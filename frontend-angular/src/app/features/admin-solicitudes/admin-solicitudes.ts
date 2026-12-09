@@ -37,6 +37,7 @@ export class AdminSolicitudes implements OnInit {
       next: (r) => {
         this.lista.set(r ?? []);
         this.cargando.set(false);
+        this.api.refrescarNuevas();
       },
       error: (e) => {
         this.error.set(e.error?.mensaje || 'No se pudieron cargar las solicitudes.');
@@ -51,7 +52,10 @@ export class AdminSolicitudes implements OnInit {
 
   protected cambiar(c: Cotizacion, estado: Estado) {
     this.api.cambiarEstado(c.id, estado).subscribe({
-      next: () => this.lista.update((l) => l.map((x) => (x.id === c.id ? { ...x, estado } : x))),
+      next: () => { 
+        this.lista.update((l) => l.map((x) => (x.id === c.id ? { ...x, estado } : x)));
+        this.api.refrescarNuevas();
+      },
       error: (e) => {
         this.error.set(e.error?.mensaje || 'No se pudo cambiar el estado.');
         this.cargar(); // restaura el valor real
