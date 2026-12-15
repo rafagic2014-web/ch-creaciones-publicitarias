@@ -23,7 +23,7 @@ export class HeroCarrusel implements OnInit, OnDestroy {
       etiqueta: 'DTF Textil y DTF UV',
       titulo: 'Tu diseño, en cualquier superficie',
       texto: 'Impresión de alta calidad en camisetas, hoodies, tazas, vidrio y más.',
-      imagen: 'dtf_textil_a3.jpg',
+      imagen: 'bolso_lienzo.webp',
     },
     {
       etiqueta: 'Textiles personalizados',
@@ -34,14 +34,22 @@ export class HeroCarrusel implements OnInit, OnDestroy {
     {
       etiqueta: 'Promocionales y corporativos',
       titulo: 'Detalles que tus clientes recordarán',
-      texto: 'Lanyards, tomatodos, esferos, agendas y kits ejecutivos con tu logo.',
-      imagen: 'lanyard.jpg',
+      texto: 'Lanyards, esferos, tripticos, diplomas, credenciales y kits ejecutivos con tu logo.',
+      imagen: 'kit-ruta-intelbras.webp',
     },
+
+    {
+      etiqueta: 'Promocionales y corporativos',
+      titulo: 'Detalles que tus clientes recordarán',
+      texto: 'Vasos termicos con grabado laser',
+      imagen: 'termos-personalizados.webp',
+    },
+    
     {
       etiqueta: 'Señalética y displays',
       titulo: 'Haz que tu marca se vea desde lejos',
       texto: 'Roll ups, banners y letreros para ferias, locales y eventos.',
-      imagen: 'rollup.jpg',
+      imagen: 'banner-eva-clean.webp',
     },
   ];
 

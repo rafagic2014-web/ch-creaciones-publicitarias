@@ -35,7 +35,8 @@
                         "src/styles/dashboard.css",
                         "src/styles/catalogo-mejoras.css",
                         "src/styles/admin.css",
-                        "src/styles/cotizaciones.css"
+                        "src/styles/cotizaciones.css",
+                        "src/styles/tema.css"
                         ]
           },
           "configurations": {

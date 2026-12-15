@@ -104,3 +104,10 @@ $brand: #a8385f;
 }
 
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+.paso:nth-child(1) .paso-n { background: linear-gradient(135deg, #e0457b, #a8385f); }
+.paso:nth-child(2) .paso-n { background: linear-gradient(135deg, #29b6f6, #0277bd); }
+.paso:nth-child(3) .paso-n { background: linear-gradient(135deg, #ffc83d, #f59e0b); color: #3b2a00; }
+.paso:nth-child(4) .paso-n { background: linear-gradient(135deg, #7b2d8e, #2a1068); }
+
+.cta { background: linear-gradient(120deg, #2a1068, #7b2d8e 55%, #e0457b); }

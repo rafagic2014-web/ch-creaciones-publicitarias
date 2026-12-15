@@ -1,0 +1,51 @@
+:root {
+  --c-magenta: #e0457b;
+  --c-cian: #29b6f6;
+  --c-amarillo: #ffc83d;
+  --c-violeta: #2a1068;
+}
+
+body { background: #f8f4fb; }
+
+/* Cabecera y pie: violeta en vez de negro */
+.site-header { background: linear-gradient(90deg, #1f0d4d, #4a1a72); }
+.site-footer { background: linear-gradient(135deg, #1f0d4d, #4a1a72); }
+
+/* Categorías */
+.cat-pill { border-color: rgba(123, 45, 142, 0.25); }
+.cat-pill.is-active {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--c-magenta), #7b2d8e);
+  color: #fff;
+}
+
+/* Franja de confianza */
+.trust-item { border-left: 4px solid var(--c-magenta); }
+.trust-item:nth-child(2) { border-left-color: var(--c-cian); }
+.trust-item:nth-child(3) { border-left-color: var(--c-amarillo); }
+.trust-item:nth-child(1) app-icon { color: var(--c-magenta); }
+.trust-item:nth-child(2) app-icon { color: #0288d1; }
+.trust-item:nth-child(3) app-icon { color: #e0a100; }
+
+/* Tarjetas: franja de los 3 colores de impresión */
+.prod-card { position: relative; border-color: rgba(123, 45, 142, 0.14); }
+.prod-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  z-index: 1;
+  background: linear-gradient(90deg, var(--c-cian), var(--c-magenta), var(--c-amarillo));
+}
+.prod-media {
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(135deg, #f6effc, #fdeaf2);
+}
+.prod-img { mix-blend-mode: multiply; }
+
+.prod-card:hover {
+  border-color: rgba(224, 69, 123, 0.45);
+  box-shadow: 0 14px 30px rgba(123, 45, 142, 0.2);
+}
+.prod-badge { background: rgba(123, 45, 142, 0.92); }

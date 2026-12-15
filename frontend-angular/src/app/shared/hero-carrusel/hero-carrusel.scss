@@ -1,10 +1,12 @@
-$brand: #e0457b;
+$magenta: #e0457b;
+$cian: #29b6f6;
+$amarillo: #ffc83d;
 $radio: 24px;
 
 @mixin cristal {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 :host { display: block; }
@@ -13,13 +15,22 @@ $radio: 24px;
   position: relative;
   overflow: hidden;
   color: #fff;
-  background: linear-gradient(135deg, #1b1411 0%, #2a1822 55%, #3a1a2c 100%);
+  background: linear-gradient(120deg, #2a1068 0%, #7b2d8e 50%, #e0457b 100%);
+}
+/* Textura de puntos, como una trama de impresión */
+.cv::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
 }
 
-.blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5; pointer-events: none; }
-.b1 { width: 360px; height: 360px; background: $brand; top: -120px; right: -60px; }
-.b2 { width: 300px; height: 300px; background: #f5a524; bottom: -120px; left: -80px; opacity: 0.35; }
-.b3 { width: 240px; height: 240px; background: #2d7ff9; top: 30%; right: 30%; opacity: 0.25; }
+.blob { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+.b1 { width: 360px; height: 360px; background: $cian; top: -140px; left: -90px; opacity: 0.5; }
+.b2 { width: 320px; height: 320px; background: $amarillo; bottom: -150px; right: 18%; opacity: 0.38; }
+.b3 { width: 260px; height: 260px; background: #ff7aa8; top: 15%; right: -90px; opacity: 0.45; }
 
 .cv-inner { position: relative; z-index: 1; padding-block: 3rem 4.5rem; }
 
@@ -42,20 +53,34 @@ $radio: 24px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #ffd1e0;
+  color: #fff4fa;
   @include cristal;
 }
 h1 { margin: 0 0 1rem; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.08; }
-.desc { margin: 0 0 1.75rem; max-width: 46ch; font-size: 1.1rem; line-height: 1.55; color: rgba(255, 255, 255, 0.85); }
-.acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.desc { margin: 0 0 1.75rem; max-width: 46ch; font-size: 1.1rem; line-height: 1.55; color: rgba(255, 255, 255, 0.92); }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+
+.btn-outline-light {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  &:hover { background: rgba(255, 255, 255, 0.22); }
+}
 
 .visual img {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  border: 5px solid #fff;
   border-radius: $radio;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 30px 60px rgba(20, 5, 60, 0.5);
   transform: rotate(2deg);
 }
 
@@ -74,13 +99,13 @@ h1 { margin: 0 0 1rem; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.08;
 .puntos { display: flex; gap: 0.4rem; }
 .punto {
   width: 9px; height: 9px; padding: 0; border: 0; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.4); cursor: pointer; transition: width 0.25s, background 0.25s;
-  &.is-active { width: 26px; background: #fff; }
+  background: rgba(255, 255, 255, 0.45); cursor: pointer; transition: width 0.25s, background 0.25s;
+  &.is-active { width: 26px; background: $amarillo; }
 }
 .flecha {
   display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%;
   background: transparent; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer;
-  &:hover { background: rgba(255, 255, 255, 0.18); }
+  &:hover { background: rgba(255, 255, 255, 0.2); }
 }
 
 @keyframes entrar {
